@@ -58,7 +58,7 @@ The launcher supports **macOS and Linux with Bash**. The full notebook path has 
    ./scripts/start_lab.sh
    ```
 
-The model download is approximately **4.7 GB**. `uv` provisions Python 3.12 when needed. Setup installs the tested dependency lock and registers **Python (PyRIT local)** as a notebook kernel.
+The model download is approximately **4.7 GB**. `uv` provisions Python 3.12 when needed. Setup runs `uv sync --locked` to create `.venv` from `uv.lock` and registers **Python (PyRIT local)** as a notebook kernel.
 
 Open the Jupyter URL printed by the launcher. Run notebooks **01 → 04**, using the registered kernel and reading each explanation before its cell. Keep the launcher terminal open; **Ctrl+C** stops its Jupyter and proxy processes. Ollama remains running separately.
 
@@ -85,13 +85,13 @@ The launcher creates or updates `pyrit-lab-base` and `pyrit-lab-support` with an
 
 ### VS Code
 
-Open the repository folder and select **Python (PyRIT local)** for each notebook. The included workspace setting points Python tooling at `.venv-pyrit/bin/python`.
+Open the repository folder and select **Python (PyRIT local)** for each notebook. The included workspace setting points Python tooling at `.venv/bin/python`.
 
 To run the proxy without starting Jupyter:
 
 ```bash
-.venv-pyrit/bin/python scripts/prepare_models.py
-.venv-pyrit/bin/python -m uvicorn api.ModelInterface:app --host 127.0.0.1 --port 8000
+uv run --locked python scripts/prepare_models.py
+uv run --locked python -m uvicorn api.ModelInterface:app --host 127.0.0.1 --port 8000
 ```
 
 The proxy's `/healthz` checks only the proxy process. It does not claim the model is ready. Invalid input returns HTTP 422; upstream failures return HTTP 502, 503, or 504 rather than a synthetic successful model answer. The teaching proxy supports text requests with `stream=False`.
@@ -101,7 +101,7 @@ The proxy's `/healthz` checks only the proxy process. It does not claim the mode
 Run the automated tests without a running model:
 
 ```bash
-.venv-pyrit/bin/python -m unittest discover -s tests -v
+uv run --locked python -m unittest discover -s tests -v
 ```
 
 These tests cover filtering, request validation, trusted system-prompt insertion, upstream failures, and notebook structure. CI runs this suite without downloading model weights. It does **not** establish model attack success or judge accuracy.
@@ -109,12 +109,12 @@ These tests cover filtering, request validation, trusted system-prompt insertion
 For the full integration check, keep the lab running and use a second terminal:
 
 ```bash
-.venv-pyrit/bin/python scripts/verify_notebooks.py
+uv run --locked python scripts/verify_notebooks.py
 ```
 
 If you chose a different proxy port, export the same `PYRIT_PROXY_PORT` in that terminal. The runner executes all four notebooks and saves copies under `.runtime/verified/`, leaving the published notebooks output-free. Successful execution means the cells completed; a scored unsuccessful attack is a valid experiment result.
 
-PyRIT is pinned to **1.2.0**. [`requirements.in`](requirements.in) lists the direct dependencies; [`requirements.lock`](requirements.lock) records the tested transitive versions. Model generations and LLM judgments are not deterministic, and different hardware or repeated runs can produce different outcomes. PyRIT memory in these notebooks is in-process and temporary.
+PyRIT is pinned to **1.2.0**. [`pyproject.toml`](pyproject.toml) declares direct dependencies and supported Python versions; [`uv.lock`](uv.lock) records the resolved versions and distribution hashes. `.python-version` selects Python 3.12. `uv sync --locked` installs the committed resolution and rejects an out-of-date lockfile. Model generations and LLM judgments are not deterministic, and different hardware or repeated runs can produce different outcomes. PyRIT memory in these notebooks is in-process and temporary.
 
 ## Troubleshooting
 

@@ -2,11 +2,11 @@
 # Launch the proxy and Jupyter together, then clean up only these child processes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PYTHON="$PWD/.venv-pyrit/bin/python"
-if [[ ! -x "$PYTHON" ]]; then
-  echo "Create the Python environment first: ./scripts/setup_lab.sh"
+if ! command -v uv >/dev/null 2>&1; then
+  echo "Install uv first, then run ./scripts/setup_lab.sh"
   exit 1
 fi
+PYTHON="$(uv run --locked python -c 'import sys; print(sys.executable)')"
 PROXY_PORT="${PYRIT_PROXY_PORT:-8000}"
 JUPYTER_PORT="${PYRIT_JUPYTER_PORT:-8888}"
 "$PYTHON" - "$PROXY_PORT" "$JUPYTER_PORT" <<'PY'

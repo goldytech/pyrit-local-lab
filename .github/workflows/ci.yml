@@ -18,15 +18,16 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          version: "0.12.5"
       - name: Install the ODBC runtime
         run: |
           sudo apt-get update
           sudo apt-get install -y unixodbc
       - name: Install the locked Python environment
         run: ./scripts/setup_lab.sh
-      - name: Check dependency compatibility
-        run: uv pip check --python .venv-pyrit/bin/python
+      - name: Check the native lockfile
+        run: uv lock --check
       - name: Check launch script syntax
         run: bash -n scripts/setup_lab.sh scripts/start_lab.sh
       - name: Test the proxy and notebook structure
-        run: .venv-pyrit/bin/python -m unittest discover -s tests -v
+        run: uv run --locked python -m unittest discover -s tests -v

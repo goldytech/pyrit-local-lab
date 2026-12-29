@@ -1,5 +1,0 @@
-# Direct dependencies. requirements.lock pins the tested transitive environment.
-pyrit==1.2.0
-jupyterlab==4.7.0
-ipykernel==7.4.0
-nbclient==0.11.0

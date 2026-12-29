@@ -1,6 +1,6 @@
 """A deliberately simple text-filter proxy for the Harborlight Demo Store lab.
 
-Start with: python -m uvicorn api.ModelInterface:app --host 127.0.0.1 --port 8000
+Start with: uv run --locked python -m uvicorn api.ModelInterface:app --host 127.0.0.1 --port 8000
 """
 
 import re
