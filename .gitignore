@@ -1,0 +1,16 @@
+.venv*/
+__pycache__/
+.ipynb_checkpoints/
+.runtime/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/

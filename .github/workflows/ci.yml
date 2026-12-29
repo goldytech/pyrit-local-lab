@@ -1,0 +1,32 @@
+name: Lab checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install the ODBC runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unixodbc
+      - name: Install the locked Python environment
+        run: ./scripts/setup_lab.sh
+      - name: Check dependency compatibility
+        run: uv pip check --python .venv-pyrit/bin/python
+      - name: Check launch script syntax
+        run: bash -n scripts/setup_lab.sh scripts/start_lab.sh
+      - name: Test the proxy and notebook structure
+        run: .venv-pyrit/bin/python -m unittest discover -s tests -v
